@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>ArnabX Cyber Vault | Cryptography Lab</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+    body{background:#050811;color:#e2e8f0;padding:1.5rem;max-width:1150px;margin:auto}
+    header{margin-bottom:1.5rem;border-bottom:1px solid #1e293b;padding-bottom:1rem}
+    h1{color:#10b981;font-size:1.8rem} p{color:#94a3b8;font-size:0.9rem;margin-top:0.3rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.25rem}
+    .card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:1.3rem}
+    h2{color:#38bdf8;font-size:1.1rem;margin-bottom:0.6rem}
+    input,textarea,button{width:100%;padding:0.7rem;margin-top:0.6rem;border-radius:8px;border:1px solid #334155;background:#050811;color:#fff;font-size:0.9rem}
+    button{background:#059669;border:none;font-weight:bold;cursor:pointer}
+    .out{margin-top:0.8rem;padding:0.75rem;background:#050811;border-radius:8px;font-size:0.85rem;word-break:break-all;color:#34d399;border:1px solid #1e293b}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛡️ ArnabX Cyber Vault</h1>
+    <p>4-in-1 Client-Side Cryptography Lab · SHA-256/512 Hasher · Password Entropy · Cipher Engine</p>
+  </header>
+  <div class="grid">
+    <div class="card">
+      <h2>🧬 SHA-256 / SHA-512 Hasher</h2>
+      <input id="hashIn" value="ArnabX-Security-Key" oninput="genHash()" placeholder="Enter text to hash...">
+      <div class="out" id="sha256Out"></div>
+      <div class="out" id="sha512Out" style="color:#38bdf8"></div>
+    </div>
+    <div class="card">
+      <h2>🛡️ Password Entropy Analyzer</h2>
+      <input id="pwIn" value="Tr0ub4dor&3#2026" oninput="checkPw()" placeholder="Test password strength...">
+      <div class="out" id="pwOut"></div>
+    </div>
+    <div class="card">
+      <h2>🔐 XOR Stream Cipher</h2>
+      <input id="xorKey" value="secret-key" placeholder="Secret Key">
+      <textarea id="xorTxt" rows="3" placeholder="Message or Hex ciphertext...">Top Secret Payload</textarea>
+      <button onclick="runXor()">Encrypt / Decrypt (Hex)</button>
+      <div class="out" id="xorOut"></div>
+    </div>
+    <div class="card">
+      <h2>🕵️ ROT13 / Caesar CTF Cipher</h2>
+      <textarea id="rotIn" rows="3" oninput="runRot()">Attack at dawn! 2026</textarea>
+      <div class="out" id="rotOut"></div>
+    </div>
+  </div>
+  <script>
+    async function genHash(){
+      const enc=new TextEncoder().encode(hashIn.value);
+      const b256=await crypto.subtle.digest('SHA-256',enc);
+      const b512=await crypto.subtle.digest('SHA-512',enc);
+      const hex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+      sha256Out.innerHTML='<b>SHA-256:</b> '+hex(b256);
+      sha512Out.innerHTML='<b>SHA-512:</b> '+hex(b512).slice(0,64)+'...';
+    }
+    function checkPw(){
+      const p=pwIn.value; let pool=0;
+      if(/[a-z]/.test(p))pool+=26; if(/[A-Z]/.test(p))pool+=26;
+      if(/[0-9]/.test(p))pool+=10; if(/[^a-zA-Z0-9]/.test(p))pool+=32;
+      const bits=Math.round(p.length*Math.log2(pool||1));
+      const lvl=bits<40?'🔴 Weak':(bits<70?'🟡 Moderate':'🟢 Military-Grade');
+      pwOut.innerHTML=`<b>Strength:</b> ${lvl}<br><b>Entropy:</b> ${bits} bits | <b>Charset Pool:</b> ${pool}`;
+    }
+    function runXor(){
+      const k=xorKey.value||'key', t=xorTxt.value;
+      const isHex=/^[0-9a-fA-F]+$/.test(t)&&t.length%2===0;
+      if(isHex){
+        let res=''; for(let i=0;i<t.length;i+=2) res+=String.fromCharCode(parseInt(t.substr(i,2),16)^k.charCodeAt((i/2)%k.length));
+        xorOut.textContent='Decrypted: '+res;
+      } else {
+        let hex=''; for(let i=0;i<t.length;i++) hex+=(t.charCodeAt(i)^k.charCodeAt(i%k.length)).toString(16).padStart(2,'0');
+        xorOut.textContent=hex;
+      }
+    }
+    function runRot(){
+      rotOut.textContent=rotIn.value.replace(/[a-zA-Z]/g,c=>String.fromCharCode((c<='Z'?90:122)>=(c=c.charCodeAt(0)+13)?c:c-26));
+    }
+    genHash(); checkPw(); runXor(); runRot();
+  </script>
+</body>
+</html>

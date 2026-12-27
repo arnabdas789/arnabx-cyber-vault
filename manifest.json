@@ -1,9 +1,8 @@
 {
-  "name": "ArnabX Cyber Vault",
+  "name": "Cyber Vault",
   "short_name": "Cyber Vault",
-  "description": "Web Crypto SHA-256/512 Hasher, Password Entropy & Cipher Lab",
-  "start_url": "./",
+  "start_url": ".",
   "display": "standalone",
-  "background_color": "#050811",
+  "background_color": "#0f172a",
   "theme_color": "#38bdf8"
 }
